@@ -630,6 +630,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .fac-photos figure img{cursor:zoom-in}
 .fac-photos figure img:focus-visible{outline:3px solid var(--bronze);outline-offset:-3px}
 .trust-photo img,.card-photo img{cursor:zoom-in}
+.trust-photo img[data-no-zoom]{cursor:auto}
 .trust-photo img:focus-visible{outline:3px solid var(--bronze-ink);outline-offset:-3px}
 .card-photo img:focus-visible{outline:3px solid var(--bronze);outline-offset:-3px}
 .lb{
@@ -677,7 +678,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 <header class="site-head">
   <div class="wrap head-in">
     <a class="brand" href="#top" aria-label="정신정공 — 맨 위로">
-      <img class="brand-mark" src="logo-mark.png" alt="정신정공 심볼 마크" width="36" height="36" decoding="async">
+      <img class="brand-mark" src="logo-mark.png" alt="정신정공 심볼 마크" width="36" height="36" decoding="async" data-no-zoom>
       <span class="brand-txt">
         <span class="brand-ko">정신정공</span>
         <span class="brand-en">JEONGSIN PRECISION</span>
@@ -700,7 +701,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <h1>30년 정밀 가공 기술,<br>신뢰로 만드는<br><em>오일레스 베어링</em></h1>
-        <p class="hero-co"><img class="hero-co-mark" src="logo-mark.png" alt="" width="26" height="26" decoding="async">정신정공</p>
+        <p class="hero-co"><img class="hero-co-mark" src="logo-mark.png" alt="" width="26" height="26" decoding="async" data-no-zoom>정신정공</p>
         <p class="hero-lede">
           1996년 설립 이래 30년간 한결같은 정밀 가공 기술로
           고품질 오일레스 베어링(오일레스 베아링)과 산업용 부품을 제작·공급해 온 정밀 가공 전문 기업입니다.
@@ -736,7 +737,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
         <span class="bolt b-bl" aria-hidden="true"></span>
         <span class="bolt b-br" aria-hidden="true"></span>
 
-        <img class="hero-plate-img" src="factory-exterior.jpg" alt="경기도 시흥시 시화공단 정신정공 본사 및 공장 외관" width="1600" height="1066" decoding="async">
+        <img class="hero-plate-img" src="factory-exterior.jpg" alt="경기도 시흥시 시화공단 정신정공 본사 및 공장 외관" width="1600" height="1066" decoding="async" data-no-zoom>
 
         <figcaption>경기도 시흥시 시화공단 · 정신정공 본사·공장</figcaption>
       </figure>
@@ -1078,7 +1079,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
       <div class="trust-band trust-band-rev">
         <figure class="trust-photo" style="margin:0">
-          <img src="meeting-review.png" alt="도면과 버니어 캘리퍼스로 오일레스 베어링 치수를 함께 검토하는 회의 모습" width="1200" height="800" decoding="async">
+          <img src="meeting-review.png" alt="도면과 버니어 캘리퍼스로 오일레스 베어링 치수를 함께 검토하는 회의 모습" width="1200" height="800" decoding="async" data-no-zoom>
           <figcaption style="margin-top:6px;font-size:12.5px;color:var(--ink-3);text-align:right">(AI 이미지 생성)</figcaption>
         </figure>
         <div>
@@ -1277,7 +1278,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 <footer class="site-foot on-dark">
   <div class="wrap">
     <div class="foot-brand">
-      <img src="logo-mark.png" alt="정신정공 심볼 마크" width="28" height="28" decoding="async">
+      <img src="logo-mark.png" alt="정신정공 심볼 마크" width="28" height="28" decoding="async" data-no-zoom>
       <b>정신정공</b>
     </div>
     <p class="foot-info">
@@ -1367,18 +1368,10 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 </script>
 <script>
 (function () {
-  // 라이트박스에서 빼는 사진: 회사 전경(히어로), 도면 검토 회의, 로고 마크
-  var EXCLUDE_SRC = {
-    'factory-exterior.jpg': true,
-    'meeting-review.png': true,
-    'logo-mark.png': true,
-    'logo-mark-transparent.png': true
-  };
-
+  // 라이트박스에서 빼는 사진은 HTML에 data-no-zoom을 붙인다
+  // (회사 전경 factory-exterior.jpg, 도면 검토 회의 meeting-review.png, 로고 마크 logo-mark.png)
   var imgs = Array.prototype.slice.call(document.querySelectorAll('img')).filter(function (img) {
-    if (img.id === 'lb-img' || img.closest('.lb')) { return false; }
-    var src = (img.getAttribute('src') || '').split('/').pop();
-    return !EXCLUDE_SRC[src];
+    return !img.hasAttribute('data-no-zoom') && !img.closest('.lb');
   });
   if (!imgs.length) { return; }
 
