@@ -629,6 +629,9 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 /* ── 사진 크게 보기 (라이트박스) ─────────────────────────── */
 .fac-photos figure img{cursor:zoom-in}
 .fac-photos figure img:focus-visible{outline:3px solid var(--bronze);outline-offset:-3px}
+.trust-photo img,.card-photo img{cursor:zoom-in}
+.trust-photo img:focus-visible{outline:3px solid var(--bronze-ink);outline-offset:-3px}
+.card-photo img:focus-visible{outline:3px solid var(--bronze);outline-offset:-3px}
 .lb{
   position:fixed;inset:0;z-index:300;
   display:flex;align-items:center;justify-content:center;
@@ -1364,16 +1367,37 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 </script>
 <script>
 (function () {
-  var figures = Array.prototype.slice.call(document.querySelectorAll('.fac-photos figure'));
-  if (!figures.length) { return; }
+  // 라이트박스에서 빼는 사진: 회사 전경(히어로), 도면 검토 회의, 로고 마크
+  var EXCLUDE_SRC = {
+    'factory-exterior.jpg': true,
+    'meeting-review.png': true,
+    'logo-mark.png': true,
+    'logo-mark-transparent.png': true
+  };
 
-  var items = figures.map(function (fig) {
-    var img = fig.querySelector('img');
-    var cap = fig.querySelector('figcaption');
+  var imgs = Array.prototype.slice.call(document.querySelectorAll('img')).filter(function (img) {
+    if (img.id === 'lb-img' || img.closest('.lb')) { return false; }
+    var src = (img.getAttribute('src') || '').split('/').pop();
+    return !EXCLUDE_SRC[src];
+  });
+  if (!imgs.length) { return; }
+
+  function captionOf(img) {
+    var alt = img.getAttribute('alt') || '';
+    var fig = img.closest('figure');
+    var cap = fig ? fig.querySelector('figcaption') : null;
+    var text = cap ? cap.textContent.trim() : '';
+    if (!text) { return alt; }
+    // "(AI 이미지 생성)"처럼 괄호만 있는 안내 문구는 사진 설명(alt)에 이어 붙인다
+    if (/^\(.*\)$/.test(text)) { return alt ? alt + ' ' + text : text; }
+    return text;
+  }
+
+  var items = imgs.map(function (img) {
     return {
-      src: img ? img.getAttribute('src') : '',
-      alt: img ? (img.getAttribute('alt') || '') : '',
-      caption: cap ? cap.textContent.trim() : (img ? (img.getAttribute('alt') || '') : '')
+      src: img.getAttribute('src') || '',
+      alt: img.getAttribute('alt') || '',
+      caption: captionOf(img)
     };
   });
 
@@ -1414,9 +1438,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
   function step(d) { render(current + d); }
 
-  figures.forEach(function (fig, i) {
-    var img = fig.querySelector('img');
-    if (!img) { return; }
+  imgs.forEach(function (img, i) {
     img.setAttribute('tabindex', '0');
     img.setAttribute('role', 'button');
     img.setAttribute('aria-label', '사진 크게 보기 — ' + (img.getAttribute('alt') || ''));
