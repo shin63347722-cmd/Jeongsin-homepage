@@ -540,6 +540,18 @@ a{color:inherit}
 .map-card{border:1px solid var(--line);border-radius:3px;background:#f7f9fa;padding:12px}
 .map-card svg{display:block;width:100%;height:auto}
 .map-note{margin-top:10px;font-size:14px;line-height:1.55;color:var(--ink-3);padding:0 4px 2px}
+.map-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding:0 4px 2px}
+.map-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  flex:1 1 140px;min-height:44px;padding:0 12px;
+  border:1px solid var(--line);border-radius:3px;background:#fff;
+  font-size:14.5px;font-weight:700;line-height:1.2;color:var(--ink-2);text-decoration:none;
+  transition:background-color .16s,color .16s,border-color .16s;
+  -webkit-tap-highlight-color:transparent;
+}
+.map-link:hover{border-color:var(--bronze-line);color:var(--bronze-ink);background:#fdf8f1}
+.map-link:active{background:#f3e6d3}
+.map-link svg{width:16px;height:16px;flex:0 0 auto;color:var(--bronze-ink)}
 
 .ask{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
 .ask p{font-size:16.5px;line-height:1.6;color:var(--ink-2);flex:1 1 260px}
@@ -1203,6 +1215,14 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
             <p class="map-note">
               내비게이션에는 주소 '경기도 시흥시 공단1대로132번길 16'을 입력해 주세요. 시화국가산업단지 2다 103.
             </p>
+            <div class="map-links">
+              <a class="map-link" href="https://map.naver.com/p/search/%EC%A0%95%EC%8B%A0%EC%A0%95%EA%B3%B5%20%EA%B2%BD%EA%B8%B0%20%EC%8B%9C%ED%9D%A5%EC%8B%9C%20%EA%B3%B5%EB%8B%A81%EB%8C%80%EB%A1%9C132%EB%B2%88%EA%B8%B8%2016" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>네이버 지도 열기
+              </a>
+              <a class="map-link" href="https://place.map.kakao.com/595266717" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>카카오맵 열기
+              </a>
+            </div>
           </div>
         </div>
       </div>
