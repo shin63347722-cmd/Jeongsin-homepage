@@ -625,6 +625,46 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   .cta-bar{display:none}
   body{padding-bottom:0}
 }
+
+/* ── 사진 크게 보기 (라이트박스) ─────────────────────────── */
+.fac-photos figure img{cursor:zoom-in}
+.fac-photos figure img:focus-visible{outline:3px solid var(--bronze);outline-offset:-3px}
+.lb{
+  position:fixed;inset:0;z-index:300;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(6,11,15,.92);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+}
+.lb[hidden]{display:none}
+.lb-figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:92vw}
+.lb-img{
+  display:block;width:auto;height:auto;
+  max-width:92vw;max-height:86vh;object-fit:contain;
+  border:1px solid var(--steel-600);border-radius:3px;background:var(--steel-950);
+  box-shadow:0 24px 60px rgba(0,0,0,.55);
+}
+.lb-cap{font-size:16px;line-height:1.5;color:var(--white-1);text-align:center;max-width:92vw}
+.lb-btn{
+  position:absolute;display:flex;align-items:center;justify-content:center;
+  width:52px;height:52px;padding:0;border-radius:50%;
+  border:1px solid rgba(217,167,101,.45);background:rgba(11,19,24,.72);
+  color:var(--white-1);font-size:30px;line-height:1;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:background-color .16s,border-color .16s,color .16s;
+}
+.lb-btn:hover{background:rgba(217,167,101,.22);border-color:var(--bronze);color:#fff}
+.lb-btn:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
+.lb-close{top:14px;right:14px}
+.lb-prev{left:14px;top:50%;transform:translateY(-50%)}
+.lb-next{right:14px;top:50%;transform:translateY(-50%)}
+.lb-count{position:absolute;top:24px;left:20px;font-size:14px;color:var(--white-2);letter-spacing:.08em}
+@media (max-width:559px){
+  .lb-btn{width:46px;height:46px;font-size:26px}
+  .lb-close{top:10px;right:10px}
+  .lb-prev{left:8px}.lb-next{right:8px}
+  .lb-cap{font-size:15px}
+  .lb-count{top:18px;left:14px;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -1273,6 +1313,18 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   </a>
 </div>
 
+<!-- 사진 크게 보기 (라이트박스) -->
+<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기" hidden>
+  <span class="lb-count mono" id="lb-count" aria-live="polite"></span>
+  <button class="lb-btn lb-close" id="lb-close" type="button" aria-label="닫기">&times;</button>
+  <button class="lb-btn lb-prev" id="lb-prev" type="button" aria-label="이전 사진">&#8249;</button>
+  <figure class="lb-figure">
+    <img class="lb-img" id="lb-img" alt="">
+    <figcaption class="lb-cap" id="lb-cap"></figcaption>
+  </figure>
+  <button class="lb-btn lb-next" id="lb-next" type="button" aria-label="다음 사진">&#8250;</button>
+</div>
+
 <script>
 (function () {
   var links = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]'));
@@ -1308,6 +1360,100 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       }
     });
   });
+})();
+</script>
+<script>
+(function () {
+  var figures = Array.prototype.slice.call(document.querySelectorAll('.fac-photos figure'));
+  if (!figures.length) { return; }
+
+  var items = figures.map(function (fig) {
+    var img = fig.querySelector('img');
+    var cap = fig.querySelector('figcaption');
+    return {
+      src: img ? img.getAttribute('src') : '',
+      alt: img ? (img.getAttribute('alt') || '') : '',
+      caption: cap ? cap.textContent.trim() : (img ? (img.getAttribute('alt') || '') : '')
+    };
+  });
+
+  var box = document.getElementById('lightbox');
+  var bigImg = document.getElementById('lb-img');
+  var capEl = document.getElementById('lb-cap');
+  var countEl = document.getElementById('lb-count');
+  var btnClose = document.getElementById('lb-close');
+  var btnPrev = document.getElementById('lb-prev');
+  var btnNext = document.getElementById('lb-next');
+  var current = 0;
+  var lastFocus = null;
+
+  function render(i) {
+    current = (i + items.length) % items.length;
+    var it = items[current];
+    bigImg.src = it.src;
+    bigImg.alt = it.alt;
+    capEl.textContent = it.caption;
+    countEl.textContent = (current + 1) + ' / ' + items.length;
+  }
+
+  function open(i) {
+    lastFocus = document.activeElement;
+    render(i);
+    box.hidden = false;
+    document.body.style.overflow = 'hidden';
+    btnClose.focus();
+  }
+
+  function close() {
+    if (box.hidden) { return; }
+    box.hidden = true;
+    bigImg.removeAttribute('src');
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) { lastFocus.focus(); }
+  }
+
+  function step(d) { render(current + d); }
+
+  figures.forEach(function (fig, i) {
+    var img = fig.querySelector('img');
+    if (!img) { return; }
+    img.setAttribute('tabindex', '0');
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', '사진 크게 보기 — ' + (img.getAttribute('alt') || ''));
+    img.addEventListener('click', function () { open(i); });
+    img.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); }
+    });
+  });
+
+  btnClose.addEventListener('click', close);
+  btnPrev.addEventListener('click', function () { step(-1); });
+  btnNext.addEventListener('click', function () { step(1); });
+
+  // 바깥 어두운 배경을 누르면 닫기
+  box.addEventListener('click', function (e) {
+    if (e.target === box) { close(); }
+  });
+
+  // 키보드: ESC 닫기, 좌우 화살표로 넘기기
+  document.addEventListener('keydown', function (e) {
+    if (box.hidden) { return; }
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+  });
+
+  // 폰에서 좌우로 밀어 넘기기
+  var touchX = null;
+  box.addEventListener('touchstart', function (e) {
+    touchX = e.touches && e.touches.length === 1 ? e.touches[0].clientX : null;
+  }, { passive: true });
+  box.addEventListener('touchend', function (e) {
+    if (touchX === null || !e.changedTouches || !e.changedTouches.length) { return; }
+    var dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 50) { step(dx < 0 ? 1 : -1); }
+  }, { passive: true });
 })();
 </script>
 </body>
